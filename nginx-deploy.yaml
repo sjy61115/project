@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    role: show-guestbook
+    app: nginx-frontend
+  name: nginx-deploy
+  namespace: front
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      role: show-guestbook
+      app: nginx-frontend
+  template:
+    metadata:
+      labels:
+        role: show-guestbook
+        app: nginx-frontend
+    spec:
+      imagePullSecrets:
+      - name: ecr-secret
+      containers:
+      - image: 654654460794.dkr.ecr.ap-northeast-2.amazonaws.com/pro_nginx:v1.0
+        name: guestbook-web
+        resources:
+          limits:
+            cpu: "250m"
+            memory: "128Mi"
+        livenessProbe:
+          httpGet:
+            path: /healthcheck
+            port: 80
+          initialDelaySeconds: 10
+          failureThreshold: 3
+          successThreshold: 1
+          periodSeconds: 10
+          timeoutSeconds: 3
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: role
+                  operator: In
+                  values:
+                  - send-content
+              topologyKey: "kubernetes.io/hostname"
+      topologySpreadConstraints:
+      - maxSkew: 2
+        topologyKey: "kubernetes.io/hostname"
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            role: show-guestbook

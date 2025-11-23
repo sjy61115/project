@@ -1,0 +1,17 @@
+1. nginx 허브도커가 이상함 - 오류남 -> project 폴더에 빌드파일있으니까 그걸로 진행
+
+2. yaml파일보면 준용이꺼 ecr로 되어있으니 수정할것
+
+3. tomcat index.html에 dburl 바꿔야함
+
+4. cpu 요구량 1로 되어있는데 커서 안될 수 있음
+
+5. 분배옵션이 3개로 되어있는데 우린 2개여서 오류남 -> 노드 3개로 늘릴것
+
+6. nginx는 계속 running과 error 반복하는데 nginx pod의 path를 보면 /guestbook이라 되어있음 이건 톰켓에 응답을 받는다는건데 지금 liveness 설정을 보면 그러기에는 좀 빡빡함 그래서 좀 더 여유가 필요 
+- initialDelaySeconds: 30
+- timeoutSeconds: 5
+로 변경함
+그리고 path를 /로 해서 nginx가 살아있는지 체크하는 방식으로 바꾸는걸 권장함
+
+7.
